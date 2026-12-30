@@ -1,0 +1,58 @@
+{
+  "name": "lynvo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "author": "Mustafizur Rahman Mahfuz <https://itsmahfuz.site>",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env server/start.js --dev",
+    "build": "vite build",
+    "start": "node --env-file-if-exists=.env server/start.js",
+    "test": "node --test tests/*.test.js",
+    "test:ui": "playwright test",
+    "db:index": "node --env-file-if-exists=.env server/indexes.js",
+    "admin": "node --env-file-if-exists=.env server/admin.js",
+    "local": "npm run build && node server/local.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.5",
+    "@fontsource-variable/manrope": "^5.2.5",
+    "@netlify/aws-lambda-compat": "^3.0.1",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "lucide-react": "^0.544.0",
+    "mongoose": "^9.13.7",
+    "qrcode": "^1.5.4",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "react-is": "^19.1.1",
+    "react-router-dom": "^7.9.1",
+    "recharts": "^3.2.0",
+    "serverless-http": "^3.2.0",
+    "zod": "^4.1.9"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@tailwindcss/vite": "^4.1.13",
+    "@vitejs/plugin-react": "^5.0.3",
+    "jsqr": "^1.4.0",
+    "mongodb-memory-server": "^12.1.0",
+    "pngjs": "^7.0.0",
+    "prettier": "^3.10.3",
+    "supertest": "^7.1.4",
+    "tailwindcss": "^4.1.13",
+    "vite": "^7.1.6"
+  },
+  "config": {
+    "mongodbMemoryServer": {
+      "version": "8.0.12",
+      "downloadDir": "./node_modules/.cache/mongodb-memory-server"
+    }
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,75 @@
+import { test, expect } from '@playwright/test'
+
+test('a short destination is never silently replaced by an equal or longer URL', async ({ page }) => {
+  const original = 'https://example.org'
+  await page.setViewportSize({ width: 360, height: 844 })
+  await page.goto('/')
+  await page.getByLabel('Long URL').fill(original)
+  await page.getByRole('button', { name: 'Shorten link' }).click()
+  const notice = page.locator('.length-notice')
+  await expect(notice).toContainText('Your URL is 19 characters.')
+  await expect(notice).toContainText('would be 28.')
+  await expect(page.locator('.created')).toHaveCount(0)
+  await page.getByLabel('Long URL').fill('https://example.org/new')
+  await expect(notice).not.toBeVisible()
+  await expect(page.getByRole('button', { name: 'Shorten link' })).toBeVisible()
+  await page.goto('/register')
+  await page.getByLabel('Full name').fill('Check length')
+  await page.getByLabel('Email address').fill('length@example.org')
+  await page.getByLabel('Password', { exact: true }).fill('test-password-lengths')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByRole('link', { name: 'New link' }).click()
+  await page.getByLabel('Destination URL').fill(original)
+  await page.getByRole('button', { name: 'Shorten link' }).click()
+  await expect(notice).toContainText('No link was created.')
+  await page.getByRole('button', { name: 'Create redirect anyway' }).click()
+  await expect(page.locator('.length-result')).toContainText('Redirect only')
+  const link = await page.locator('.short-link-row a').getAttribute('href')
+  const redirect = await page.request.get(link, { maxRedirects: 0 })
+  expect(redirect.headers().location).toBe(original + '/')
+})
+
+test('YouTube uses a copyable direct link and signed downloads keep their full query', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.setViewportSize({ width: 360, height: 850 })
+  await page.goto('/')
+  const input = page.getByLabel('Long URL')
+  const button = page.getByRole('button', { name: 'Shorten link' })
+  const requests = []
+  page.on('request', (req) => {
+    if (req.method() === 'POST') requests.push(req.url())
+  })
+  await input.fill('https://www.youtube.com/watch?v=aqz-KE-bpKQ&si=share&t=90')
+  const choice = page.getByRole('checkbox', { name: /YouTube/ })
+  await expect(choice).toBeChecked()
+  await choice.uncheck()
+  await expect(page.locator('.note')).toContainText('Guest links')
+  await choice.check()
+  await button.click()
+  const expected = 'https://youtu.be/aqz-KE-bpKQ?t=90'
+  await page.locator('.created').getByRole('button', { name: 'Copy link' }).click()
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(expected)
+  expect(requests).toEqual([])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.getByRole('button', { name: 'Shorten another link' }).click()
+  const base = 'https://example.org/download/report.pdf?token='
+  await input.fill(base + 'a'.repeat(8200))
+  await button.click()
+  await expect(page.getByRole('alert')).toContainText('8,192')
+  await page.goto('/register')
+  await page.getByLabel('Full name').fill('Downloads')
+  await page.getByLabel('Email address').fill('downloads@example.org')
+  await page.getByLabel('Password', { exact: true }).fill('test-download-password')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByRole('link', { name: 'New link' }).click()
+  const target = base + 't'.repeat(3120) + '%2B%2B&sig=a%3Db'
+  await page.getByLabel('Destination URL').fill(target)
+  await button.click()
+  const link = await page.locator('.short-link-row a').getAttribute('href')
+  expect(link.length).toBeLessThan(target.length)
+  const response = await page.request.get(link, { maxRedirects: 0 })
+  expect(response.headers().location).toBe(target)
+})

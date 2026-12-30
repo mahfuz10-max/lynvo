@@ -1,0 +1,46 @@
+{
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "/api/lynvo?_lynvo=api/:path*"
+    },
+    {
+      "source": "/:code([0-9][a-z0-9]{5})",
+      "destination": "/api/lynvo?_lynvo=:code"
+    },
+    {
+      "source": "/r/:alias",
+      "destination": "/api/lynvo?_lynvo=r/:alias"
+    },
+    {
+      "source": "/((?!api/|r/|assets/|mark.svg).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
+        }
+      ]
+    }
+  ]
+}
