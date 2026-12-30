@@ -6,6 +6,28 @@ Lynvo is a self-hosted URL shortener built with React, Vite, Tailwind CSS, Expre
 
 Developed by **Mustafizur Rahman Mahfuz** · [Portfolio](https://itsmahfuz.site) · [GitHub](https://github.com/mahfuz10-max)
 
+**Live demo:** [lynvo-peach.vercel.app](https://lynvo-peach.vercel.app)
+
+## Screenshots
+
+| Home — shorten a link | Features |
+| --- | --- |
+| ![Lynvo home page in light mode](docs/screenshots/01-hero-light.png) | ![Lynvo features in light mode](docs/screenshots/02-features-light.png) |
+| **Dashboard — manage your links** | **Analytics — dark mode** |
+| ![Lynvo dashboard in light mode](docs/screenshots/03-dashboard-light.png) | ![Lynvo analytics in dark mode](docs/screenshots/04-analytics-dark.png) |
+
+## Features
+
+- **URL shortener** — turn long links into short, shareable ones, as a guest or with an account
+- **Custom aliases** — choose your own short path, e.g. `/r/portfolio`
+- **QR codes** — generate and download a 1024 × 1024 PNG for any link
+- **Click analytics** — total clicks, traffic over time, top referring sites and device breakdown
+- **Link expiration** — set links to stop working after a chosen date and time
+- **Dashboard** — edit destinations, pause or resume links, and delete them anytime
+- **YouTube shortcut** — supported YouTube videos can use a direct `youtu.be` link
+- **Dark mode** — light and dark themes across the whole app
+- **Guest links** — shorten without signing up; guest links expire after 24 hours
+
 ## Run locally without an Atlas account
 
 Use Node.js 22.13 or newer with npm on a machine supported by MongoDB. From the project directory run
