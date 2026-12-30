@@ -39,12 +39,6 @@ npm run local
 
 Open http://localhost:3000 using that exact hostname. This command builds the app and runs it on loopback with a single-node MongoDB replica set. The first launch downloads a MongoDB binary. Keep ports 3000 and 37127 available. The local database and random signing secret live in .local/. Use Ctrl+C for a clean shutdown. Keep this directory private. This convenience runner is for development only.
 
-## Use MongoDB Atlas
-
-1. Create an Atlas replica set and a database user with readWrite access to the lynvo database. Allow traffic only from the development IP and your host's managed egress addresses. Prefer private networking or fixed outbound addresses for production.
-2. Copy .env.example to .env. Use a connection string including the database name, for example mongodb+srv://USER:PASSWORD@CLUSTER/lynvo?retryWrites=true&w=majority. URL-encode credentials. A standalone local mongod cannot run the transactions used by this app.
-3. Set APP_ORIGIN to the exact address users visit, without a trailing slash. Set JWT_SECRET to a fresh private value. Generate it locally with the command below.
-4. Run npm run db:index to provision unique and reporting indexes. Run npm run dev for the Vite middleware and API, or npm run build followed by npm start to serve production assets. Both listen on 127.0.0.1 by default. Use HOST=0.0.0.0 only behind an appropriate secure network boundary.
 
 ```sh
 node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"
@@ -104,26 +98,6 @@ npm run test:ui
 ```
 
 The API tests and browser server use isolated temporary replica sets with MongoDB 8.0.12. Set PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH to an installed Chromium binary if the bundled browser is unavailable. No Atlas credentials are used in those tests. Browser tests exercise widths 360, 768 and 1440, both themes, registration, guest and custom shortening, link management, QR download and decoding, redirect tracking, password visibility, sidebar controls, editing, deletion and horizontal overflow. Inspect the captured screenshots under test-results. GitHub Actions is configured in .github/workflows/checks.yml. Do not ship until these checks pass and the provider-specific tests below have been run.
-
-## Vercel (primary)
-
-Import the project root as a Vite project with Node 22.x or newer. Use the included vercel.json and api/lynvo.js. Build with npm run build, output dist. Set MONGODB_URI, JWT_SECRET and APP_ORIGIN in the host's server-side environment. APP_ORIGIN must be the canonical HTTPS origin for this deployment. Set separate origins, secrets and databases for preview deployments. Keep the short domain attached as an alias to the same deployment. Run npm run db:index against the target database before accepting traffic. Deploy near the Atlas region and budget at least 512 MB for the Node function.
-
-## Netlify (alternative)
-
-Use the same root and environment variables with netlify.toml. Set variables for the Functions runtime. netlify/functions/lynvo.mjs exports a modern Request/Response handler through @netlify/aws-lambda-compat and serverless-http. The function declares the API, legacy alias and compact code routes directly. All three must reach the function before the SPA fallback. Use production HTTPS. Set the canonical site URL and rebuild after changing configuration.
-
-## Verify each host
-
-- Open /links directly while signed out. Confirm login and registration set a Secure, HttpOnly, SameSite=Lax cookie with path / and no Domain attribute.
-- Create a guest link, check its Location header using an actual GET, and verify a disabled link lands on /invalid. Check /expired with an expired link. Use a harmless destination that you control.
-- Create an account-owned alias, follow it, and check the seven-day report. Verify filters, pagination, QR downloads and paused links after a new deploy. Check that another account cannot access the first account's analytics.
-- Verify rewrites preserve paths, Origin, Set-Cookie, query strings, 302 Location and Cache-Control headers. Confirm the provider overwrites trusted client-IP headers before relying on per-IP throttling. Set edge rate limits, abuse reporting, destination reputation screening, alerts and backups before opening public registration. Use a dedicated redirect domain for public traffic if practical.
-- Review Privacy Policy, Terms of Use, support details, legal basis and retention periods for your operation. There is no mail delivery, automated account recovery or automatic content review in this version.
-
-## API conventions
-
-Use the same origin for the UI and API. Mutations require an exact Origin header and JSON, including an empty object for logout and deletion. Cookie sessions expire after seven days. Logout and password changes invalidate all sessions for the account. Errors return a message and an appropriate HTTP status. URLs are never fetched by the API.
 
 | Method | Path | Access |
 | --- | --- | --- |
