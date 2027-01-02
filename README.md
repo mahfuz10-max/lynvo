@@ -8,6 +8,13 @@ Developed by **Mustafizur Rahman Mahfuz** · [Portfolio](https://itsmahfuz.site)
 
 **Live demo:** [lynvo-peach.vercel.app](https://lynvo-peach.vercel.app)
 
+## Tech stack
+
+- **Frontend:** React, Vite and Tailwind CSS
+- **Backend:** Express with Mongoose
+- **Database:** MongoDB
+- **Charts and QR codes:** Recharts and browser-generated QR PNGs
+
 ## Screenshots
 
 | Home — shorten a link | Features |
