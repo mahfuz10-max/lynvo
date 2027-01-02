@@ -139,6 +139,10 @@ The Vercel handler supports both the original path and the function rewrite targ
 - [Netlify Lambda compatibility migration](https://docs.netlify.com/build/functions/lambda-compatibility/)
 - [Netlify rewrite rules](https://docs.netlify.com/manage/routing/redirects/rewrites-proxies/)
 
+## Contributing
+
+Issues and pull requests are welcome. Please run `npm test` and `npm run build` before opening a pull request, and never commit `.env` files or secrets.
+
 ## License
 
 MIT. See LICENSE.
